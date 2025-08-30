@@ -23,7 +23,7 @@ from products import views as product_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('',product_views.home,name="home"),#homepage
+    path('',product_views.home1,name="home1"),#homepage
     path('products/', include('products.urls')),
     path('accounts/', include(('accounts.urls', 'accounts'), namespace='accounts')),
     path('orders/',include('orders.urls')),

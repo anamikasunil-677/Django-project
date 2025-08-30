@@ -3,6 +3,15 @@ from .models import Product, Category
 from django.db.models import Q
 
 
+def home1(request):
+    categories = Category.objects.all()
+    products = Product.objects.all()
+    context = {
+        'categories': categories,
+        'products': products,
+    }
+    return render(request, 'products/home1.html', context)
+
 def home(request):
     categories = Category.objects.all()
     products = Product.objects.all()
