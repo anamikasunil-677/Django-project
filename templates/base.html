@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoCart</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Global CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'products/css/product_list.css' %}">
+
+    <style>
+        a { text-decoration: none !important; }
+        ul, li { list-style-type: none; }
+        .navbar a { color: rgb(244, 248, 243) !important; }
+        .navbar a:hover { color: #131414 !important; }
+        .dropdown-menu {
+            background-color: #141212;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(238, 233, 236, 0.15);
+        }
+        .dropdown-item { color: #e40f0f !important; }
+        .dropdown-item:hover { background-color: #7e6a6a; }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<header class="navbar navbar-expand-lg" style="background:rgb(172, 172, 18); padding:15px 30px;">
+    <div class="container-fluid">
+        <!-- Brand -->
+        <a class="navbar-brand text-white" href="/">EcoCart</a>
+
+        <!-- Search Bar -->
+       <form class="d-flex ms-3 flex-grow-1" role="search" method="get" action="{% url 'products:product_search' %}">
+       <input class="form-control me-2" type="search" name="q" placeholder="Search products..." aria-label="Search">
+       <button class="btn btn-dark" type="submit">Search</button>
+       </form>
+
+
+        <!-- Toggler -->
+        <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" 
+                data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" 
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Nav Links -->
+        <div class="collapse navbar-collapse" id="navbarNavDropdown">
+            <ul class="navbar-nav ms-auto">
+                <!-- Home & Products -->
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="/">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="/products/">Products</a>
+                </li>
+
+                <!-- Categories Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" id="navbarDropdown" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false">
+                        Categories
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        {% for category in categories %}
+                            <li>
+                                <a class="dropdown-item {% if current_category and current_category.id == category.id %}active fw-bold{% endif %}" 
+                                   href="{% url 'products:category_products' category.id %}">
+                                    {{ category.name }}
+                                </a>
+                            </li>
+                        {% empty %}
+                            <li>
+                                <span class="dropdown-item text-muted">No categories available</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </li>
+
+                 <!-- Account Dropdown -->
+                <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle text-white" href="#" id="accountDropdown" role="button"
+                data-bs-toggle="dropdown" aria-expanded="false">
+                  Account
+                 </a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="accountDropdown">
+                {% if user.is_authenticated %}
+               <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">Profile</a></li>
+               <li><a class="dropdown-item" href="{% url 'accounts:logout' %}">Logout</a></li>
+               {% else %}
+               <li><a class="dropdown-item" href="{% url 'accounts:login' %}">Login</a></li>
+               <li><a class="dropdown-item" href="{% url 'accounts:register' %}">Register</a></li>
+              {% endif %}
+              </ul>
+           </li>
+
+                <!-- Cart Icon -->
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="/cart/">
+                        🛒 <span class="cart-count">{{ cart_item_count|default:0 }}</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>
+
+<main class="container mt-4">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="text-center p-3 mt-4" style="background:#f4f4f4;">
+    <p>&copy; 2025 EcoCart. All rights reserved.</p>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

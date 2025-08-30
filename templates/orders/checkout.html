@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+body {
+    background: #f1f3f6;
+    font-family: Arial, sans-serif;
+}
+.checkout-container {
+    margin: 30px auto;
+    max-width: 1200px;
+}
+.stepper {
+    display: flex;
+    justify-content: space-between;
+    background: #fff;
+    padding: 16px;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+.step {
+    text-align: center;
+    flex: 1;
+    position: relative;
+}
+.step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 15px;
+    right: -50%;
+    width: 100%;
+    height: 2px;
+    background: #ccc;
+    z-index: 0;
+}
+.step.active span {
+    background: #2874f0;
+    color: #fff;
+}
+.step span {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    border-radius: 50%;
+    background: #ddd;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+.step-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #555;
+}
+.section-box {
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    margin-bottom: 16px;
+    padding: 16px;
+}
+.section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 8px;
+}
+.cart-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+.cart-item img {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    margin-right: 16px;
+}
+.cart-item-info h6 {
+    margin: 0;
+    font-size: 0.95rem;
+}
+.cart-item-info p {
+    margin: 2px 0;
+    font-size: 0.85rem;
+    color: #777;
+}
+.price-details {
+    font-size: 0.9rem;
+}
+.price-details .d-flex {
+    margin-bottom: 8px;
+}
+.place-order-btn {
+    background: #fb641b;
+    border: none;
+    font-weight: 600;
+    padding: 12px;
+    border-radius: 2px;
+}
+.place-order-btn:hover {
+    background: #e65a13;
+}
+</style>
+
+<div class="checkout-container">
+
+    <!-- Stepper -->
+    <div class="stepper">
+        <div class="step active">
+            <span>1</span>
+            <div class="step-label">Login</div>
+        </div>
+        <div class="step active">
+            <span>2</span>
+            <div class="step-label">Delivery Address</div>
+        </div>
+        <div class="step active">
+            <span>3</span>
+            <div class="step-label">Order Summary</div>
+        </div>
+        <div class="step">
+            <span>4</span>
+            <div class="step-label">Payment</div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left: Order Summary -->
+        <div class="col-lg-8 col-12">
+            <!-- Delivery Address -->
+            <div class="section-box">
+                <div class="section-title">Delivery Address</div>
+                <p><strong>John Doe</strong>, 221B Baker Street, London</p>
+                <a href="#" class="text-primary small">Change</a>
+            </div>
+
+            <!-- Order Items -->
+            <div class="section-box">
+                <div class="section-title">Order Summary</div>
+                {% for item in items %}
+                <div class="cart-item">
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                    <div class="cart-item-info flex-grow-1">
+                        <h6>{{ item.product.name }}</h6>
+                        <p>Qty: {{ item.quantity }}</p>
+                    </div>
+                    <div class="fw-bold">₹{{ item.get_total }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Payment -->
+            <div class="section-box">
+                <div class="section-title">Payment Options</div>
+                <p><input type="radio" name="payment" checked> Cash on Delivery</p>
+                <p><input type="radio" name="payment"> UPI / Netbanking / Card</p>
+            </div>
+        </div>
+
+        <!-- Right: Price Details -->
+        <div class="col-lg-4 col-12">
+            <div class="section-box">
+                <h6 class="fw-bold text-muted border-bottom pb-2">PRICE DETAILS</h6>
+                <div class="price-details">
+                    <div class="d-flex justify-content-between">
+                        <span>Price ({{ items|length }} items)</span>
+                        <span>₹{{ total }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Discount</span>
+                        <span class="text-success">− ₹0</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Delivery Charges</span>
+                        <span class="text-success">FREE</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold">
+                        <span>Total Amount</span>
+                        <span>₹{{ total }}</span>
+                    </div>
+                    <hr>
+                    <div class="text-success small">You will save ₹0 on this order</div>
+                </div>
+
+                <!-- Place Order -->
+                <form action="{% url 'orders:checkout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning w-100">PLACE ORDER</button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

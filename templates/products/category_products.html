@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    .category-products {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 25px;
+        margin-top: 30px;
+    }
+    .product-card {
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        padding: 15px;
+        background: #f9f9f9;
+        text-align: center;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .product-card img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+    .product-card h3 {
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+    }
+    .product-card p {
+        font-size: 1rem;
+        margin-bottom: 8px;
+    }
+    .product-card .btn {
+        background: #219150;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 5px;
+        text-decoration: none;
+    }
+    .product-card .btn:hover {
+        background: #1b7440;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Products in "{{ category.name }}"</h1>
+
+    {% if products %}
+        <div class="category-products">
+            {% for product in products %}
+                <div class="product-card">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <img src="{% static 'images/default_product.png' %}" alt="No Image">
+                    {% endif %}
+                    <h3>{{ product.name }}</h3>
+                    <p>{{ product.description|truncatewords:15 }}</p>
+                    <p><strong>Price:</strong> ₹{{ product.price }}</p>
+                    <form action="{% url 'cart:add_to_cart' product.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn">Add to Cart</button>
+                    </form>
+                    <p class="mt-2">
+                        <a href="{% url 'products:product_detail' product.id %}">View Details</a>
+                    </p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No products found in this category.</p>
+    {% endif %}
+
+    <p class="mt-4">
+        <a href="{% url 'products:category_list' %}">← Back to All Categories</a>
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+body {
+    background: #f1f3f6;
+    font-family: Arial, sans-serif;
+}
+.order-container {
+    max-width: 800px;
+    margin: 50px auto;
+    padding: 20px;
+}
+.section-box {
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.section-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 8px;
+}
+.cart-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+.cart-item img {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    margin-right: 16px;
+}
+.cart-item-info h6 {
+    margin: 0;
+    font-size: 0.95rem;
+}
+.cart-item-info p {
+    margin: 2px 0;
+    font-size: 0.85rem;
+    color: #777;
+}
+.total-amount {
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: right;
+}
+.success-msg {
+    color: #28a745;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+.back-home-btn {
+    display: inline-block;
+    margin-top: 20px;
+    background: #fb641b;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 2px;
+    text-decoration: none;
+}
+.back-home-btn:hover {
+    background: #e65a13;
+}
+</style>
+
+<div class="order-container">
+    <div class="success-msg">🎉 Your order has been placed successfully!</div>
+
+    <!-- Order Summary -->
+    <div class="section-box">
+        <div class="section-title">Order #{{ order.id }}</div>
+
+        {% for item in order.items.all %}
+        <div class="cart-item">
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+            <div class="cart-item-info flex-grow-1">
+                <h6>{{ item.product.name }}</h6>
+                <p>Qty: {{ item.quantity }}</p>
+            </div>
+            <div class="fw-bold">₹{{ item.price|floatformat:2 }}</div>
+        </div>
+        {% endfor %}
+
+        <div class="total-amount">Total Amount: ₹{{ order.total_amount|floatformat:2 }}</div>
+    </div>
+
+    <!-- Delivery Info -->
+    <div class="section-box">
+        <div class="section-title">Delivery Address</div>
+        <p><strong>John Doe</strong>, 221B Baker Street, London</p>
+    </div>
+
+    <a href="{% url 'home' %}" class="back-home-btn">Back to Home</a>
+</div>
+{% endblock %}

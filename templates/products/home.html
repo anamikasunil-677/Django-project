@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .categories, .products { margin-bottom: 30px; }
+    .category-list li { display: inline; margin-right: 15px; }
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 25px;
+        MARGIN:20px;
+    }
+    .product-card {
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        box-shadow:0 4px 10px rgba(0,0,0,0.1);
+        padding: 15px;
+        text-align: center;
+        background: #fff;
+        transition: transform 0.3s ease;
+    }
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    }
+    .product-card img {
+        max-width: 100%;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+.product-buttons {
+    display: flex;
+    flex-direction: column;  /* stack vertically */
+    gap: 10px;              /* spacing between buttons */
+    margin-top: 10px;       /* spacing from product info */
+}
+
+.product-buttons button {
+    width: 100%;             /* make both buttons equal width */
+    border-radius: 25px;     /* rounded corners like your first image */
+}
+    .product-card img {
+    width: 200px;
+    height: 200px;
+    object-fit: contain;
+    border-radius: 10px;
+    transition: transform 0.3s ease;
+    }
+    .product-card img:hover {
+    transform: scale(1.1);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+    <h1>Welcome to EcoCart</h1>
+
+    <!-- Products -->
+    <div class="products">
+        <h2>Products</h2>
+        <div class="product-grid">
+            {% for product in products %}
+                <div class="product-card">
+                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                <h5>{{ product.name }}</h5>
+                <p>₹{{ product.price }}</p>
+
+                <div class="product-buttons">
+                <a href="{% url 'products:product_detail' product.id %}" class="btn btn-outline-primary">View</a>
+                <a href="{% url 'cart:add_to_cart' product.id %}" class="btn btn-success">Add to Cart</a>
+            </div>
+        </div>
+            {% empty %}
+                <p>No products available.</p>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
